@@ -1,0 +1,25 @@
+name: Prediction compared with a real run
+description: Tell us how close the tool came. Good results help as much as bad ones.
+title: "Prediction check: "
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Leave out compound names, structures and anything confidential. \"Peak 1\" is fine."
+  - type: textarea
+    id: result
+    attributes:
+      label: Predicted and measured values
+      description: Retention times, and the critical resolution if you have it.
+      placeholder: "Peak 1: predicted 6.42 min, measured 6.45 min"
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions
+      description: Column size, flow rate, the scouting gradients, and the gradient you predicted.
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample and solvents, in general terms
+      placeholder: "Small basic molecules, acetonitrile, 0.1% formic acid"

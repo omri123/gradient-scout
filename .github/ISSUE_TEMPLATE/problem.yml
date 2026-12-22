@@ -1,0 +1,20 @@
+name: Problem or suggestion
+description: Something broke, confused you, or is missing.
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Leave out compound names, structures and anything confidential."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would help?
+    validations:
+      required: true
+  - type: textarea
+    id: table
+    attributes:
+      label: If a peak table did not paste correctly, its header line and one made-up row
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
