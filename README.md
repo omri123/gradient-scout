@@ -17,5 +17,17 @@ This is a scouting aid. It is not validated software, and it is not for GMP or o
 ## Feedback
 [Tell us how a prediction compared with a real run](https://github.com/omri123/gradient-scout/issues/new?template=prediction.yml), or [report a problem](https://github.com/omri123/gradient-scout/issues/new?template=problem.yml). Issues are public, so leave out anything confidential. Without a GitHub account, use the [feedback form](https://tally.so/r/DqeeZZ). Its answers are not published.
 
-## About this repository
-It holds the built page, not the source code. The methods and their references are on the tool's "Methods and limitations" page. License: [MIT](LICENSE). Third-party software: [THIRD-PARTY.txt](THIRD-PARTY.txt).
+## Source code
+The readable source, with its tests, is in [`source/`](source/). To review the calculations, start with [`source/src/engine/`](source/src/engine/), the [methods and references](source/docs/METHODS.md) and the [validation results](source/docs/VALIDATION.md).
+
+To build it, with Node 22 or newer:
+
+```
+cd source
+npm ci
+npm run build
+```
+
+The files at the top of this repository (`index.html` and `assets/`) are the result of that build. They are compressed so that the page loads fast, and are not meant to be read.
+
+License: [MIT](LICENSE). Third-party software: [THIRD-PARTY.txt](THIRD-PARTY.txt).

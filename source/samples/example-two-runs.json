@@ -1,0 +1,202 @@
+{
+ "format": "hplc-scout",
+ "version": 1,
+ "title": "Example: two scouting runs (simulated data)",
+ "column": {
+  "length": 150,
+  "diameter": 4.6,
+  "particle": 5
+ },
+ "flow": 1,
+ "dwellVolume": 0.9,
+ "t0": 1.5,
+ "widthKind": "half-height",
+ "runs": [
+  {
+   "name": "Run 1: 15 min",
+   "temperature": 35,
+   "program": [
+    {
+     "t": 0,
+     "b": 5
+    },
+    {
+     "t": 15,
+     "b": 95
+    }
+   ],
+   "peaks": [
+    {
+     "name": "Impurity A",
+     "tR": 9.122,
+     "area": 13.8,
+     "width": 0.076
+    },
+    {
+     "name": "Impurity B",
+     "tR": 9.628,
+     "area": 9,
+     "width": 0.074
+    },
+    {
+     "name": "Impurity C",
+     "tR": 10.635,
+     "area": 20.8,
+     "width": 0.069
+    },
+    {
+     "name": "Impurity D",
+     "tR": 11.11,
+     "area": 6.1,
+     "width": 0.078
+    },
+    {
+     "name": "Impurity E",
+     "tR": 11.348,
+     "area": 17.5,
+     "width": 0.068
+    },
+    {
+     "name": "Main compound",
+     "tR": 11.621,
+     "area": 1001.9,
+     "width": 0.071
+    },
+    {
+     "name": "Impurity F",
+     "tR": 12.399,
+     "area": 10.9,
+     "width": 0.073
+    },
+    {
+     "name": "Impurity G",
+     "tR": 13.05,
+     "area": 25.6,
+     "width": 0.067
+    }
+   ]
+  },
+  {
+   "name": "Run 2: 45 min",
+   "temperature": 35,
+   "program": [
+    {
+     "t": 0,
+     "b": 5
+    },
+    {
+     "t": 45,
+     "b": 95
+    }
+   ],
+   "peaks": [
+    {
+     "name": "Impurity A",
+     "tR": 16.324,
+     "area": 13.8,
+     "width": 0.159
+    },
+    {
+     "name": "Impurity B",
+     "tR": 18.4,
+     "area": 8.9,
+     "width": 0.152
+    },
+    {
+     "name": "Impurity C",
+     "tR": 21.857,
+     "area": 21.2,
+     "width": 0.149
+    },
+    {
+     "name": "Impurity D",
+     "tR": 22.218,
+     "area": 6.1,
+     "width": 0.167
+    },
+    {
+     "name": "Impurity E",
+     "tR": 24.571,
+     "area": 16.5,
+     "width": 0.136
+    },
+    {
+     "name": "Main compound",
+     "tR": 24.811,
+     "area": 950.1,
+     "width": 0.15
+    },
+    {
+     "name": "Impurity F",
+     "tR": 26.833,
+     "area": 10.9,
+     "width": 0.138
+    },
+    {
+     "name": "Impurity G",
+     "tR": 29.768,
+     "area": 26.1,
+     "width": 0.132
+    }
+   ]
+  }
+ ],
+ "compounds": [
+  {
+   "name": "Impurity A",
+   "peaks": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Impurity B",
+   "peaks": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "Impurity C",
+   "peaks": [
+    2,
+    2
+   ]
+  },
+  {
+   "name": "Impurity D",
+   "peaks": [
+    3,
+    3
+   ]
+  },
+  {
+   "name": "Main compound",
+   "peaks": [
+    5,
+    5
+   ]
+  },
+  {
+   "name": "Impurity E",
+   "peaks": [
+    4,
+    4
+   ]
+  },
+  {
+   "name": "Impurity F",
+   "peaks": [
+    6,
+    6
+   ]
+  },
+  {
+   "name": "Impurity G",
+   "peaks": [
+    7,
+    7
+   ]
+  }
+ ]
+}

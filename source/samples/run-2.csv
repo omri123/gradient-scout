@@ -1,0 +1,9 @@
+Peak,Name,RT (min),Area,Width at half height (min)
+1,Impurity A,16.324,13.8,0.159
+2,Impurity B,18.4,8.9,0.152
+3,Impurity C,21.857,21.2,0.149
+4,Impurity D,22.218,6.1,0.167
+5,Impurity E,24.571,16.5,0.136
+6,Main compound,24.811,950.1,0.15
+7,Impurity F,26.833,10.9,0.138
+8,Impurity G,29.768,26.1,0.132
