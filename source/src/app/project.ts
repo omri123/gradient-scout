@@ -16,7 +16,26 @@ export interface Project {
   widthKind: 'baseline' | 'half-height';
   runs: Run[];
   compounds: CompoundRow[];
+  /** A run made to test a prediction. It never takes part in the fit. */
+  check?: Check;
 }
+
+export interface Check extends Omit<Run, 'name'> {
+  /**
+   * The user's own choices of peak, in the order of `compounds`: a peak index, NOT_FOUND, or null
+   * to leave the choice to the tool.
+   */
+  picks: (number | null)[];
+}
+export const NOT_FOUND = -1;
+
+/** Moves the picks along when compounds are left out. */
+export const carryPicks = (
+  picks: Check['picks'],
+  before: readonly CompoundRow[],
+  after: readonly CompoundRow[],
+): Check['picks'] =>
+  after.map((c, i) => picks[before.length === after.length ? i : before.indexOf(c)] ?? null);
 
 export interface Run {
   name: string;
@@ -62,16 +81,20 @@ export function problems(p: Project): string[] {
   positive(p.flow, 'Flow rate');
   if (!(p.dwellVolume >= 0)) out.push('Dwell volume must be zero or more.');
   if (p.t0 !== null && !(p.t0 > 0)) out.push('Dead time must be above zero, or left empty.');
-  for (const r of p.runs) {
-    const pts = r.program;
-    if (!Number.isFinite(r.temperature)) out.push(`${r.name}: enter a column temperature.`);
-    if (pts.length < 2) out.push(`${r.name}: the gradient needs at least two lines.`);
-    else if (pts[0]!.t !== 0) out.push(`${r.name}: the gradient must start at 0 min.`);
-    if (pts.some((q) => !(q.b >= 0 && q.b <= 100)))
-      out.push(`${r.name}: %B must be between 0 and 100.`);
-    if (pts.some((q, i) => !Number.isFinite(q.t) || (i > 0 && !(q.t >= pts[i - 1]!.t)))) {
-      out.push(`${r.name}: gradient times must increase down the table.`);
-    }
+  for (const r of p.runs) out.push(...runProblems(r));
+  return out;
+}
+
+export function runProblems(r: Pick<Run, 'name' | 'temperature' | 'program'>): string[] {
+  const out: string[] = [];
+  const pts = r.program;
+  if (!Number.isFinite(r.temperature)) out.push(`${r.name}: enter a column temperature.`);
+  if (pts.length < 2) out.push(`${r.name}: the gradient needs at least two lines.`);
+  else if (pts[0]!.t !== 0) out.push(`${r.name}: the gradient must start at 0 min.`);
+  if (pts.some((q) => !(q.b >= 0 && q.b <= 100)))
+    out.push(`${r.name}: %B must be between 0 and 100.`);
+  if (pts.some((q, i) => !Number.isFinite(q.t) || (i > 0 && !(q.t >= pts[i - 1]!.t)))) {
+    out.push(`${r.name}: gradient times must increase down the table.`);
   }
   return out;
 }
@@ -90,23 +113,23 @@ export function parseProject(text: string): Project {
   if (o.format !== 'hplc-scout') throw new Error('This file is not a project saved by this tool.');
   if (o.version !== 1) throw new Error('This project was saved by a newer version of the tool.');
   const column = asObject(o.column);
+  const readRun = (r: Record<string, unknown>): Omit<Run, 'name'> => ({
+    temperature: num(r.temperature),
+    program: asArray(r.program, 50).map((q) => ({
+      t: num(asObject(q).t),
+      b: num(asObject(q).b),
+    })),
+    peaks: asArray(r.peaks, 1000).map((q, j): Peak => {
+      const k = asObject(q);
+      const peak: Peak = { name: str(k.name, `Peak ${j + 1}`), tR: num(k.tR) };
+      if (k.area !== undefined) peak.area = num(k.area);
+      if (k.width !== undefined) peak.width = num(k.width);
+      return peak;
+    }),
+  });
   const runs = asArray(o.runs, 50).map((v, i): Run => {
     const r = asObject(v);
-    return {
-      name: str(r.name, `Run ${i + 1}`),
-      temperature: num(r.temperature),
-      program: asArray(r.program, 50).map((q) => ({
-        t: num(asObject(q).t),
-        b: num(asObject(q).b),
-      })),
-      peaks: asArray(r.peaks, 1000).map((q, j): Peak => {
-        const k = asObject(q);
-        const peak: Peak = { name: str(k.name, `Peak ${j + 1}`), tR: num(k.tR) };
-        if (k.area !== undefined) peak.area = num(k.area);
-        if (k.width !== undefined) peak.width = num(k.width);
-        return peak;
-      }),
-    };
+    return { name: str(r.name, `Run ${i + 1}`), ...readRun(r) };
   });
   const compounds = asArray(o.compounds, 1000).map((v): CompoundRow => {
     const c = asObject(v);
@@ -121,6 +144,25 @@ export function parseProject(text: string): Project {
       }),
     };
   });
+  // Absent in projects saved before the check existed, and in those without one.
+  let check: Check | undefined;
+  if (o.check !== undefined && o.check !== null) {
+    const c = asObject(o.check);
+    const run = readRun(c);
+    const picks = asArray(c.picks, 1000);
+    check = {
+      ...run,
+      picks: compounds.map((_, i) => {
+        const n = picks[i];
+        return typeof n === 'number' &&
+          Number.isInteger(n) &&
+          n >= NOT_FOUND &&
+          n < run.peaks.length
+          ? n
+          : null;
+      }),
+    };
+  }
   return {
     format: 'hplc-scout',
     version: 1,
@@ -136,6 +178,7 @@ export function parseProject(text: string): Project {
     widthKind: o.widthKind === 'baseline' ? 'baseline' : 'half-height',
     runs,
     compounds,
+    ...(check && { check }),
   };
 }
 

@@ -12,15 +12,25 @@ import {
   type MapAxis,
   type Suggestion,
 } from '../app/explore';
+import type { Check, Project } from '../app/project';
 import { conditionsText, modelsCsv, mapCsv, predictionCsv } from '../app/exports';
 import { resolution } from '../engine/resolution';
+import { CheckRun } from './CheckRun';
 import { Chromatogram } from './Chromatogram';
 import { fmt } from './chart';
 import { download, svgToPng } from './download';
 import { NumberField, SelectField } from './fields';
 import { AXIS_LABEL, ResolutionMapPlot } from './ResolutionMap';
 
-export function Explore({ analysis: a }: { analysis: Analysis }) {
+export function Explore({
+  analysis: a,
+  project,
+  setCheck,
+}: {
+  analysis: Analysis;
+  project: Project;
+  setCheck: (check: Check | undefined) => void;
+}) {
   const [target, setTarget] = useState(1.5);
   const [axis, setAxis] = useState<MapAxis>(a.thermal ? 'temperature' : 'end');
   const goal = target > 0 ? target : 1.5;
@@ -311,6 +321,8 @@ export function Explore({ analysis: a }: { analysis: Analysis }) {
           </>
         )}
       </section>
+
+      <CheckRun analysis={a} project={project} chosen={usable ? at : null} setCheck={setCheck} />
     </>
   );
 }

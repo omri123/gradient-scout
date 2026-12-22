@@ -33,16 +33,24 @@ export const runOf = (a: Analysis, c: Conditions): RunConditions => ({
   temperature: c.temperature,
 });
 
-export interface Evaluated extends Prediction {
-  conditions: Conditions;
+export interface RunPrediction extends Prediction {
   /** Time at which the last peak has fully eluted. */
   runTime: number;
   /** Indices into analysis.fitted of compounds predicted outside the scouted range. */
   extrapolated: number[];
 }
 
-export function evaluate(a: Analysis, conditions: Conditions): Evaluated {
-  const run = runOf(a, conditions);
+export interface Evaluated extends RunPrediction {
+  conditions: Conditions;
+}
+
+export const evaluate = (a: Analysis, conditions: Conditions): Evaluated => ({
+  ...predictRun(a, runOf(a, conditions)),
+  conditions,
+});
+
+/** Predicts every fitted compound for any gradient program. */
+export function predictRun(a: Analysis, run: RunConditions): RunPrediction {
   const prediction = predict(
     a.fitted.map((c) => c.fit.model),
     run,
@@ -51,15 +59,13 @@ export function evaluate(a: Analysis, conditions: Conditions): Evaluated {
   const last = prediction.peaks[prediction.peaks.length - 1];
   const scoutT = a.runs.map((r) => r.temperature);
   const outsideT = a.thermal
-    ? conditions.temperature < Math.min(...scoutT) - 5 ||
-      conditions.temperature > Math.max(...scoutT) + 5
+    ? run.temperature < Math.min(...scoutT) - 5 || run.temperature > Math.max(...scoutT) + 5
     : false;
   return {
     ...prediction,
-    conditions,
     runTime: last ? last.tR + last.width / 2 : 0,
     extrapolated: a.fitted.flatMap((c, i) => {
-      const { logKw, S } = lssAt(c.fit.model, conditions.temperature);
+      const { logKw, S } = lssAt(c.fit.model, run.temperature);
       return outsideT || isExtrapolated(c.fit, elute(logKw, S, run).phiE) ? [i] : [];
     }),
   };

@@ -12,8 +12,9 @@ export interface CompoundRow {
   peaks: (number | null)[];
 }
 
-const GENERIC = /^(peak|unknown|unk|rt|#|no\.?)?[\s_#-]*[\d.]*$/i;
-const key = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, ' ');
+/** Names a data system gives by itself, such as "Peak 3" or "RT 4.21". */
+export const GENERIC = /^(peak|unknown|unk|rt|#|no\.?)?[\s_#-]*[\d.]*$/i;
+export const key = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /**
  * Peaks with the same name are the same compound. What is left is matched to the first run by
@@ -81,7 +82,7 @@ function mergeByName(rows: CompoundRow[]): CompoundRow[] {
   return out;
 }
 
-const FORBIDDEN = 1e6;
+export const FORBIDDEN = 1e6;
 
 function mismatch(a: readonly MatchPeak[], i: number, b: readonly MatchPeak[], j: number): number {
   const place = (r: readonly MatchPeak[], n: number) => {

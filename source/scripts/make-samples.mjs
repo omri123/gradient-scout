@@ -86,12 +86,18 @@ const four = project('Example: gradient time and temperature (simulated data)', 
   { tG: 15, temperature: 50 },
   { tG: 45, temperature: 50 },
 ]);
+// A third run of the two-run example, for testing the comparison with a real run.
+const check = project('', 23, [{ tG: 25, temperature: 35 }]);
 await writeFile('samples/example-two-runs.json', JSON.stringify(two, null, 1) + '\n');
 await writeFile('samples/example-temperature.json', JSON.stringify(four, null, 1) + '\n');
-for (const [i, run] of two.runs.entries()) {
+for (const [name, run] of [
+  ['run-1', two.runs[0]],
+  ['run-2', two.runs[1]],
+  ['run-check', check.runs[0]],
+]) {
   const rows = run.peaks.map((p, n) => [n + 1, p.name, p.tR, p.area, p.width].join(','));
   await writeFile(
-    `samples/run-${i + 1}.csv`,
+    `samples/${name}.csv`,
     `Peak,Name,RT (min),Area,Width at half height (min)\n${rows.join('\n')}\n`,
   );
 }

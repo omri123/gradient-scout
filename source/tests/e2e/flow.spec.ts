@@ -107,6 +107,64 @@ test('own data: paste, open a file, correct a match, save and re-open', async ({
   expect(await criticalRs(page)).toBe(rs);
 });
 
+test('check a prediction: enter a run, correct a match, share, save and re-open', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Try with example data' }).click();
+  const check = page.getByTestId('check');
+  const rs = await criticalRs(page);
+  await check.getByRole('button', { name: 'Enter a run to compare' }).click();
+  // Starts from the chosen conditions.
+  const time = check.getByLabel('Your run, line 2, time');
+  await expect(time).toHaveValue(
+    await page.getByLabel('Gradient time (min)', { exact: true }).inputValue(),
+  );
+  await check.getByLabel('Your run, line 1, %B').fill('5');
+  await time.fill('25');
+  await check.getByLabel('Your run, line 2, %B').fill('95');
+  await check.getByLabel('Or open a CSV or text file').setInputFiles('samples/run-check.csv');
+  await check.getByRole('button', { name: 'Use these peaks' }).click();
+  await expect(check.getByTestId('comparison').locator('tbody tr')).toHaveCount(8);
+  await expect(check.getByTestId('check-readout')).toContainText('Retention times off by 0.');
+  await expect(check.getByTestId('check-readout')).toContainText('Critical Rs predicted');
+  expect(await criticalRs(page)).toBe(rs); // the models did not move
+
+  const summary = check.getByLabel('Summary to share');
+  await expect(summary).toHaveValue(/Peaks compared: 8 of 8/);
+  await expect(summary).not.toHaveValue(/Impurity|Main compound/);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await check.getByRole('button', { name: 'Copy the summary' }).click();
+  await expect(check.getByText('Copied.')).toBeVisible();
+  // The clipboard uses the line endings of the system.
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll('\r\n', '\n')).toBe(await summary.inputValue());
+
+  await check.getByLabel('Peak of Impurity A in your run').selectOption('-1');
+  await expect(check.getByText('Not found in your run:')).toBeVisible();
+  await expect(summary).toHaveValue(/Peaks compared: 7 of 8/);
+
+  // An unusable gradient is explained and the rest of the page stays.
+  await time.fill('');
+  await expect(check.getByRole('alert')).toContainText('gradient times must increase');
+  await expect(page.getByTestId('prediction')).toBeVisible();
+  await time.fill('25');
+
+  // Leaving out another compound keeps the choice with its own compound.
+  await page.getByRole('button', { name: 'Leave out Impurity B' }).click();
+  await expect(check.getByLabel('Peak of Impurity A in your run')).toHaveValue('-1');
+  await expect(check.getByTestId('comparison').locator('tbody tr')).toHaveCount(7);
+
+  const file = await saved(page, 'Save project');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(check).toHaveCount(0);
+  await page
+    .getByLabel('Open a saved project')
+    .setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: file.body });
+  await expect(summary).toHaveValue(/Peaks compared: 6 of 7/);
+  await check.getByRole('button', { name: 'Remove this comparison' }).click();
+  await expect(check.getByTestId('comparison')).toHaveCount(0);
+});
+
 test('mistakes are explained instead of breaking the page', async ({ page }) => {
   await page
     .getByLabel('Open a saved project')
@@ -142,9 +200,9 @@ test('temperature example, change of slope, and the Methods page', async ({ page
   await expect(page.getByTestId('methods')).not.toContainText('**');
   await expect(page.getByTestId('map')).toBeHidden();
   await page.getByRole('link', { name: 'Send feedback' }).click();
-  await expect(page.getByTestId('feedback').getByRole('link')).toHaveCount(3);
+  await expect(page.getByTestId('feedback').getByRole('link')).toHaveCount(4);
   await expect(page.getByTestId('methods')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Tool' }).click();
+  await page.getByRole('link', { name: 'Tool', exact: true }).click();
   await expect(page.getByTestId('map')).toBeVisible();
 });
 
@@ -170,6 +228,11 @@ test('fits a phone screen without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Try with example data' }).click();
   await expect(page.getByTestId('prediction')).toBeVisible();
+  const check = page.getByTestId('check');
+  await check.getByRole('button', { name: 'Enter a run to compare' }).click();
+  await check.getByLabel('Or open a CSV or text file').setInputFiles('samples/run-check.csv');
+  await check.getByRole('button', { name: 'Use these peaks' }).click();
+  await expect(check.getByTestId('comparison')).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(0);

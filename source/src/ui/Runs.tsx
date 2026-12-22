@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useId, useMemo, useState } from 'preact/hooks';
 import { newRun, type Project, type Run } from '../app/project';
 import {
   detectMapping,
@@ -66,13 +66,6 @@ function RunCard(props: {
   remove?: (() => void) | undefined;
 }) {
   const { run, change, index } = props;
-  const [importing, setImporting] = useState(false);
-  const setPoint = (n: number, c: Partial<{ t: number; b: number }>) =>
-    change({ program: run.program.map((q, k) => (k === n ? { ...q, ...c } : q)) });
-  const addPoint = () => {
-    const last = run.program[run.program.length - 1];
-    change({ program: [...run.program, { t: (last?.t ?? 0) + 5, b: last?.b ?? 95 }] });
-  };
   return (
     <fieldset class="card" data-testid={`run-${index + 1}`}>
       <legend>Run {index + 1}</legend>
@@ -94,6 +87,38 @@ function RunCard(props: {
         />
       </div>
 
+      <GradientTable
+        run={`run ${index + 1}`}
+        program={run.program}
+        onChange={(program) => change({ program })}
+      />
+      <PeakInput run={`run ${index + 1}`} peaks={run.peaks} onChange={props.setPeaks} />
+      {props.remove && (
+        <button type="button" class="quiet danger" onClick={props.remove}>
+          Remove run {index + 1}
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function GradientTable(props: {
+  /** What to call the run in labels, such as "run 1". */
+  run: string;
+  program: Run['program'];
+  onChange: (program: Run['program']) => void;
+}) {
+  const { program, onChange } = props;
+  const setPoint = (n: number, c: Partial<{ t: number; b: number }>) =>
+    onChange(program.map((q, k) => (k === n ? { ...q, ...c } : q)));
+  const addPoint = () => {
+    const last = program[program.length - 1];
+    onChange([...program, { t: (last?.t ?? 0) + 5, b: last?.b ?? 95 }]);
+  };
+  return (
+    <>
       <h3>Gradient table</h3>
       <table class="compact">
         <thead>
@@ -106,12 +131,12 @@ function RunCard(props: {
           </tr>
         </thead>
         <tbody>
-          {run.program.map((q, n) => (
+          {program.map((q, n) => (
             <tr key={n}>
               <td>
                 <NumberField
                   hideLabel
-                  label={`Run ${index + 1}, line ${n + 1}, time`}
+                  label={`${capital(props.run)}, line ${n + 1}, time`}
                   value={q.t}
                   onChange={(t) => setPoint(n, { t })}
                 />
@@ -119,18 +144,18 @@ function RunCard(props: {
               <td>
                 <NumberField
                   hideLabel
-                  label={`Run ${index + 1}, line ${n + 1}, %B`}
+                  label={`${capital(props.run)}, line ${n + 1}, %B`}
                   value={q.b}
                   onChange={(b) => setPoint(n, { b })}
                 />
               </td>
               <td>
-                {run.program.length > 2 && n > 0 && (
+                {program.length > 2 && n > 0 && (
                   <button
                     type="button"
                     class="quiet"
-                    aria-label={`Remove line ${n + 1} of run ${index + 1}`}
-                    onClick={() => change({ program: run.program.filter((_, k) => k !== n) })}
+                    aria-label={`Remove line ${n + 1} of ${props.run}`}
+                    onClick={() => onChange(program.filter((_, k) => k !== n))}
                   >
                     Remove
                   </button>
@@ -144,34 +169,41 @@ function RunCard(props: {
         Add a line
       </button>
       <small class="hint">Leave out the final wash and re-equilibration.</small>
+    </>
+  );
+}
 
+export function PeakInput(props: {
+  run: string;
+  peaks: Peak[];
+  onChange: (peaks: Peak[]) => void;
+}) {
+  const { peaks } = props;
+  const [importing, setImporting] = useState(false);
+  return (
+    <>
       <h3>Peaks</h3>
-      {run.peaks.length > 0 && !importing && (
+      {peaks.length > 0 && !importing && (
         <details>
-          <summary>{run.peaks.length} peaks</summary>
-          <PeakList peaks={run.peaks} />
+          <summary>{peaks.length} peaks</summary>
+          <PeakList peaks={peaks} />
         </details>
       )}
-      {run.peaks.length === 0 || importing ? (
+      {peaks.length === 0 || importing ? (
         <PeakImport
-          run={index + 1}
-          onDone={(peaks) => {
-            props.setPeaks(peaks);
+          run={props.run}
+          onDone={(next) => {
+            props.onChange(next);
             setImporting(false);
           }}
-          onCancel={run.peaks.length > 0 ? () => setImporting(false) : undefined}
+          onCancel={peaks.length > 0 ? () => setImporting(false) : undefined}
         />
       ) : (
         <button type="button" onClick={() => setImporting(true)}>
           Replace peaks
         </button>
       )}
-      {props.remove && (
-        <button type="button" class="quiet danger" onClick={props.remove}>
-          Remove run {index + 1}
-        </button>
-      )}
-    </fieldset>
+    </>
   );
 }
 
@@ -216,7 +248,7 @@ const ROLES: [Role, string][] = [
 ];
 
 function PeakImport(props: {
-  run: number;
+  run: string;
   onDone: (peaks: Peak[]) => void;
   onCancel?: (() => void) | undefined;
 }) {
@@ -233,10 +265,10 @@ function PeakImport(props: {
     setText(t);
     setMapping(detectMapping(readTable(t)));
   };
-  const id = `paste-${props.run}`;
+  const id = useId();
   return (
     <div class="import">
-      <label for={id}>Paste the peak table for run {props.run}</label>
+      <label for={id}>Paste the peak table for {props.run}</label>
       <textarea
         id={id}
         rows={5}

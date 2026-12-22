@@ -3,6 +3,7 @@ import exampleFour from '../../samples/example-temperature.json';
 import exampleTwo from '../../samples/example-two-runs.json';
 import { analyse } from '../app/analyse';
 import {
+  carryPicks,
   newProject,
   parseProject,
   problems,
@@ -46,7 +47,14 @@ export function App() {
     setMessage('');
   };
   const update = (c: Partial<Project>) => setProject((p) => ({ ...p, ...c }));
-  const propose = (runs: Run[]) => proposeMatches(runs.map((r) => r.peaks));
+  /** Matches from scratch. The compounds change, so earlier choices for the check run go too. */
+  const rematch = (runs: Run[]) =>
+    setProject((p) => ({
+      ...p,
+      runs,
+      compounds: proposeMatches(runs.map((r) => r.peaks)),
+      ...(p.check && { check: { ...p.check, picks: [] } }),
+    }));
 
   const withPeaks = project.runs.filter((r) => r.peaks.length > 0).length;
   const issues = problems(project);
@@ -55,7 +63,16 @@ export function App() {
       withPeaks >= 2 && issues.length === 0 && project.compounds.length > 0
         ? analyse(project)
         : null,
-    [project],
+    // Not the title or the check run: neither takes part in the fit.
+    [
+      project.column,
+      project.flow,
+      project.dwellVolume,
+      project.t0,
+      project.widthKind,
+      project.runs,
+      project.compounds,
+    ],
   );
 
   return (
@@ -148,7 +165,7 @@ export function App() {
           }
           setPeaks={(run, peaks) => {
             const runs = project.runs.map((r, i) => (i === run ? { ...r, peaks } : r));
-            update({ runs, compounds: propose(runs) });
+            rematch(runs);
           }}
           removeRun={(run) =>
             update({
@@ -163,8 +180,16 @@ export function App() {
         {withPeaks >= 2 && (
           <Matching
             project={project}
-            setCompounds={(compounds) => update({ compounds })}
-            propose={() => update({ compounds: propose(project.runs) })}
+            setCompounds={(compounds) =>
+              setProject((p) => ({
+                ...p,
+                compounds,
+                ...(p.check && {
+                  check: { ...p.check, picks: carryPicks(p.check.picks, p.compounds, compounds) },
+                }),
+              }))
+            }
+            propose={() => rematch(project.runs)}
           />
         )}
         {issues.length > 0 && (
@@ -179,7 +204,13 @@ export function App() {
         )}
         {withPeaks < 2 && <p class="next">Results appear here once two runs have peaks.</p>}
         {analysis && <Fits analysis={analysis} />}
-        {analysis && analysis.fitted.length >= 2 && <Explore analysis={analysis} />}
+        {analysis && analysis.fitted.length >= 2 && (
+          <Explore
+            analysis={analysis}
+            project={project}
+            setCheck={(check) => setProject(({ check: _, ...p }) => (check ? { ...p, check } : p))}
+          />
+        )}
         {analysis && analysis.fitted.length < 2 && (
           <p class="next">A resolution map needs at least two fitted compounds.</p>
         )}

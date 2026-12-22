@@ -9,7 +9,7 @@ body:
     id: result
     attributes:
       label: Predicted and measured values
-      description: Retention times, and the critical resolution if you have it.
+      description: Paste the summary from "Check a prediction" in the tool, or type retention times and the critical resolution if you have it.
       placeholder: "Peak 1: predicted 6.42 min, measured 6.45 min"
     validations:
       required: true

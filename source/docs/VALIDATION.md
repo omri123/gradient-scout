@@ -75,6 +75,16 @@ Problems found and fixed in the review:
 - A compound that never elutes gave an undefined resolution. It now counts as unresolved and is reported as "not eluted".
 - A new test feeds 150 random sets of runs through every step and checks for crashes and undefined numbers.
 
+### Comparison with a real run (2026-12-22)
+The "Check a prediction" section was tested with known answers. No new measurements were involved.
+
+| Check | Expected | Result |
+|---|---|---|
+| Measured times set 2% above the prediction (2% of measured), widths set to twice the prediction | Error 2%, width ratio 2, resolution scaled by 1/(0.98 × 2) | Exact to 8 decimals |
+| Same widths read as half-height instead of baseline | Ratio 4 / 2.35482 | Exact to 4 decimals |
+| Simulated 25 min run (0.2% random error in time, 3% in width), predicted from 15 and 45 min | Errors near the simulated noise | Median under 0.4%, largest under 1%, width ratio within 5% |
+| The same run without peak names | Same matches as with names | Same |
+
 ### Not yet checked against measurements
 - Peak widths and resolution: formulas are checked by hand calculation only. No open dataset with widths was found.
 - The temperature model: checked on synthetic data only.

@@ -51,6 +51,12 @@ Both are judged by their worst case when the gradient time is off by 5%, a %B by
 ## Extrapolation warning
 The LSS line approximates a curve. A prediction is reliable when the compound leaves the column at a composition similar to the ones in your scouting runs. The tool flags a prediction when that composition lies outside the scouted range by more than a quarter of its span. On published data this rule separated good predictions from bad ones, though it was chosen on the same data. A temperature more than 5 °C outside the scouted ones is flagged too.
 
+## Checking a prediction
+You can enter a further run on the same column and instrument and compare it with its prediction. That run never takes part in the fit.
+- **Matching.** Peaks with the same name as a compound are matched first. The rest go to the nearest predicted time, helped by peak area, and no further than 30% away. Matching by time favours the prediction, so the tool says how many peaks were matched that way. You can correct any match.
+- **Retention time error.** (measured − predicted) / measured. The tool shows the median and the largest size.
+- **Resolution.** Predicted and measured critical resolution are taken over the same compounds: those found in the run. The measured value needs a width for every one of them. Half-height widths are converted to baseline widths by assuming symmetric (Gaussian) peaks: W = 1.70 × the width at half height.
+
 ## How accurate is it?
 Checked against published retention times of 343 small molecules in methanol gradients [7]. Two runs were fitted and a third was predicted:
 - Linear gradient between the two scouting runs: typical error 0.1%, with 93% of compounds within 2%.

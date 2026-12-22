@@ -1,6 +1,6 @@
 import { FEEDBACK_FORM } from '../config';
 
-const ISSUES = 'https://github.com/omri123/gradient-scout/issues/new';
+export const ISSUES = 'https://github.com/omri123/gradient-scout/issues/new';
 
 export function Feedback() {
   return (
@@ -8,9 +8,10 @@ export function Feedback() {
       <section aria-labelledby="feedback-h" data-testid="feedback">
         <h2 id="feedback-h">Send feedback</h2>
         <p>
-          The most useful thing you can send is a comparison: fit two of your runs, predict a third
-          you have already measured, and say how far off the retention times and the critical
-          resolution were. Good results help as much as bad ones.
+          The most useful thing you can send is a comparison with a real run. Fit two or more of
+          your runs, then enter another one under "Check a prediction" in the <a href="#">tool</a>.
+          It writes a summary without compound names that you can copy and paste into either form
+          below. Good results help as much as bad ones.
         </p>
         <ul>
           <li>

@@ -27,6 +27,8 @@ export interface Analysis {
   fitted: FittedCompound[];
   /** Whether temperature is part of the model. */
   thermal: boolean;
+  /** The one temperature the models describe when temperature is not part of them, °C. */
+  modelTemperature: number;
   plates: number;
   platesSource: 'measured widths' | 'column estimate';
   /** How many measured widths the plate number rests on. */
@@ -34,7 +36,7 @@ export interface Analysis {
   notes: string[];
 }
 
-const FWHM_TO_BASELINE = 4 / (2 * Math.sqrt(2 * Math.log(2)));
+export const FWHM_TO_BASELINE = 4 / (2 * Math.sqrt(2 * Math.log(2)));
 
 export function analyse(p: Project): Analysis {
   const t0 = p.t0 ?? deadVolume(p.column) / p.flow;
@@ -142,6 +144,7 @@ export function analyse(p: Project): Analysis {
     compounds,
     fitted,
     thermal,
+    modelTemperature: mainT ?? NaN,
     plates: measured ?? estimate,
     platesSource: measured ? 'measured widths' : 'column estimate',
     widthCount: plates.length,

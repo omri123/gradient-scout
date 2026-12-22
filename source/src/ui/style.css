@@ -275,7 +275,8 @@ table.compact input {
 [data-testid='matches'] input {
   width: 11rem;
 }
-[data-testid='matches'] select {
+[data-testid='matches'] select,
+[data-testid='comparison'] select {
   min-width: 11rem;
 }
 tr.critical {
